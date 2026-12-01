@@ -46,6 +46,10 @@ spec:
 **WARNING:** the GA release 0.14.0 contained severe issues preventing fast
 inspection from working on many hardware models. Use version 0.14.2 or newer.
 
+**NOTE:** fast inspection with Dell iDRAC (`idrac-redfish://` and
+`idrac-virtualmedia://`) requires ironic-image v39.0.0 or newer. That
+release enables the `idrac-redfish` inspect interface.
+
 **NOTE:** there are no plans to make fast inspection work with the IPMI driver.
 
 ## Re-running inspection
