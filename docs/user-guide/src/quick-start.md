@@ -158,33 +158,9 @@ We will use the following configuration file for kind, save it as `kind.yaml`:
 As you can see, it has a few ports forwarded from the host. This is to make
 Ironic reachable when it is running inside the kind cluster.
 
-We will also need to install cert-manager and Ironic Standalone Operator.
-Finally, we deploy Ironic and Bare Metal Operator.
-
-```bash
-{{#embed-github repo:"metal3-io/metal3-docs" branch:"main" path:"hack/quick-start/setup-bootstrap.sh"}}
-```
-
-We use the following manifest to deploy Ironic. Feel free to adjust as needed
-for your environment.
-
-```yaml
-# kustomization.yaml
-{{#embed-github repo:"metal3-io/metal3-docs" branch:"main" path:"hack/quick-start/ironic/kustomization.yaml"}}
-```
-
-```yaml
-# ironic.yaml
-{{#embed-github repo:"metal3-io/metal3-docs" branch:"main" path:"hack/quick-start/ironic/ironic.yaml"}}
-```
-
-```yaml
-# certificate.yaml
-{{#embed-github repo:"metal3-io/metal3-docs" branch:"main" path:"hack/quick-start/ironic/certificate.yaml"}}
-```
-
-For the Ironic Standalone Operator, we use a kustomization
-and patch that looks like this:
+Then we prepare configuration for
+[ironic-standalone-operator](irso/introduction.md). Put these files into the
+`irso` subdirectory:
 
 ```yaml
 # kustomization.yaml
@@ -192,14 +168,37 @@ and patch that looks like this:
 ```
 
 ```yaml
-patch-configmap.yaml
+# patch-configmap.yaml
 {{#embed-github repo:"metal3-io/metal3-docs" branch:"main" path:"hack/quick-start/irso/patch-configmap.yaml"}}
 ```
 
-For the Bare Metal Operator, we use a kustomization that looks like this:
+IrSO will be used to install [Ironic](ironic/introduction.md) with the
+following configuration (adjust `ironic.yaml` to your environment), stored in
+`ironic`:
+
+```yaml
+{{#embed-github repo:"metal3-io/metal3-docs" branch:"main" path:"hack/quick-start/ironic/kustomization.yaml"}}
+```
+
+```yaml
+{{#embed-github repo:"metal3-io/metal3-docs" branch:"main" path:"hack/quick-start/ironic/ironic.yaml"}}
+```
+
+```yaml
+{{#embed-github repo:"metal3-io/metal3-docs" branch:"main" path:"hack/quick-start/ironic/certificate.yaml"}}
+```
+
+For the Bare Metal Operator, we use a kustomization in `bmo` that looks like
+this:
 
 ```yaml
 {{#embed-github repo:"metal3-io/metal3-docs" branch:"main" path:"hack/quick-start/bmo/kustomization.yaml"}}
+```
+
+Deploying all the components:
+
+```bash
+{{#embed-github repo:"metal3-io/metal3-docs" branch:"main" path:"hack/quick-start/setup-bootstrap.sh"}}
 ```
 
 ## Create BareMetalHosts
