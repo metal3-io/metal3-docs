@@ -4,5 +4,6 @@ metadata:
   name: ironic-standalone-operator-ironic-standalone-operator-config
   namespace: ironic-standalone-operator-system
 data:
+  # Use the previously prepared cache for IPA images:
   IPA_BASEURI: "http://192.168.222.1"
   IPA_FLAVOR: "centos10"
