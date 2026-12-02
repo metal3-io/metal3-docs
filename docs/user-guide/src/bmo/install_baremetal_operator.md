@@ -1,14 +1,21 @@
 # Install Baremetal Operator
 
-<!-- cSpell:ignore xena,cakey,kustomizations -->
+<!-- cSpell:ignore CAKEY,kustomizations -->
 
 Installing Baremetal Operator (BMO) involves usually three steps:
 
+1. Check prerequisites
 1. Clone Metal3 BMO repository `https://github.com/metal3-io/baremetal-operator.git`.
 1. Adapt the configuration settings to your specific needs.
-1. Deploy BMO in the cluster with or without Ironic.
+1. Deploy BMO in the cluster
 
 *Note*: This guide assumes that a local clone of the repository is available.
+
+## Prerequisites
+
+1. Install [cert-manager](https://cert-manager.io/).
+1. Install Ironic in the cluster. The recommended way is with
+   [ironic-standalone-operator](../irso/introduction.md)
 
 ## Configuration Settings
 
@@ -16,19 +23,30 @@ Review and edit the file `ironic.env` found in `config/default`.
 The operator supports several configuration options for controlling
 its interaction with Ironic.
 
-`DEPLOY_RAMDISK_URL` -- The URL for the ramdisk of the image
-containing the Ironic agent.
+### Required options
 
-`DEPLOY_KERNEL_URL` -- The URL for the kernel to go with the deploy
-ramdisk.
+You must provide information on how to access Ironic. There are two ways to do
+it:
 
-`DEPLOY_ISO_URL` -- The URL for the ISO containing the Ironic agent for
-drivers that support ISO boot. Optional if kernel/ramdisk are set.
+#### via IrSO and Ironic resource
+
+If you use IrSO, you can point BMO at the
+[Ironic resource](https://doc.crds.dev/github.com/metal3-io/ironic-standalone-operator/ironic.metal3.io/Ironic/v1alpha1):
+
+`IRONIC_NAME` -- The name of the Ironic resource. Required.
+
+`IRONIC_NAMESPACE` -- The namespace of the Ironic resource. Defaults to
+`WATCH_NAMESPACE`.
+
+#### with manual settings
+
+Alternatively, provide information yourself:
 
 `IRONIC_ENDPOINT` -- The URL for the operator to use when talking to
-Ironic.
+Ironic. Required.
 
-`IRONIC_CACERT_FILE` -- The path of the CA certificate file of Ironic, if needed
+`IRONIC_CACERT_FILE` -- The path of the CA certificate file of Ironic, if
+needed.
 
 `IRONIC_INSECURE` -- ("True", "False") Whether to skip the ironic certificate
 validation. It is highly recommend to not set it to True.
@@ -43,6 +61,18 @@ client certificate authentication (mTLS) to be enabled.
 
 `IRONIC_SKIP_CLIENT_SAN_VERIFY` -- ("True", "False") Whether to skip the ironic
 client certificate SAN validation.
+
+### Available options
+
+`DEPLOY_RAMDISK_URL` -- The URL for the ramdisk of the image
+containing the Ironic agent. Optional if Ironic is configured with the right
+image.
+
+`DEPLOY_KERNEL_URL` -- The URL for the kernel to go with the deploy
+ramdisk. Optional if Ironic is configured with the right image.
+
+`DEPLOY_ISO_URL` -- The URL for the ISO containing the Ironic agent for
+drivers that support ISO boot. Optional if kernel/ramdisk are set.
 
 `BMO_CONCURRENCY` -- The number of concurrent reconciles performed by the
 Operator. Default is the number of CPUs, but no less than 2 and no more than 8.
@@ -65,14 +95,14 @@ Ironic Inspector. Only supported before baremetal-operator 0.5.0.
 
 ## Kustomization Configuration
 
-It is possible to deploy ```baremetal-operator``` with three different operator
+It is possible to deploy `baremetal-operator` with three different operator
 configurations, namely:
 
 1. operator with ironic
 1. operator without ironic
 1. ironic without operator
 
-A detailed overview of the configuration is presented in the following sections.
+The Ironic installation support is deprecated, and IrSO should be used instead.
 
 ## Authenticating to Ironic
 
