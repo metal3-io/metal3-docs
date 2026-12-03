@@ -5,9 +5,8 @@
 
 [Introduction](introduction.md)
 
-- [Project overview](project-overview.md)
-- [Quick-start](quick-start.md)
-- [Installing on Baremetal](baremetal/guide.md)
+- [Project Overview](project-overview.md)
+- [Quick Start](quick-start.md)
 - [Baremetal Operator](bmo/introduction.md)
    - [Install Baremetal Operator](bmo/install_baremetal_operator.md)
    - [Host State Machine](bmo/state_machine.md)
