@@ -58,6 +58,9 @@ status:
   of the hosts in the given state has been reached.
 - `detached` -- the host is detached, no provisioning actions are possible
   (see [detached annotation](./detached_annotation.md) for details).
+- `servicing` -- the host is undergoing servicing (see [live
+  updates](./live_updates_servicing.md)), its workloads may be intermittently
+  unavailable.
 
 ## Provisioning state machine
 
