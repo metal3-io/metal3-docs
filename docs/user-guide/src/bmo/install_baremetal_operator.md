@@ -130,6 +130,7 @@ configMapGenerator:
 Apply this Kustomization and wait for the rollout:
 
 ```sh
+kubectl create namespace baremetal-operator-system || true
 kubectl apply -k bmo
 kubectl rollout status --timeout=120s \
     -n baremetal-operator-system deployment/baremetal-operator-controller-manager
