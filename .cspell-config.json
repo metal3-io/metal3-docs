@@ -220,6 +220,7 @@
     "schedulable",
     "scu",
     "sdk",
+    "seccomp",
     "service.d",
     "Servicev4",
     "Servicev6",

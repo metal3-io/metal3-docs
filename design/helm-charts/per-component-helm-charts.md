@@ -311,6 +311,35 @@ ironic:
   # spec: passed to the Ironic resource unchanged
 ```
 
+### Security context
+
+All three charts have the values `podSecurityContext` and
+`securityContext`, the security context of the manager pod and of the
+manager container. Their defaults are the settings of the kustomize
+configuration: the pod runs as non-root with the `RuntimeDefault`
+seccomp profile, and the container runs as user and group 65532, without
+privilege escalation and without capabilities.
+
+Values given at installation are merged into the defaults, as Helm
+merges maps. A key set to `null` is removed, and a list replaces the
+default list. This lets clusters whose admission policies require
+further settings, such as a read-only root filesystem, a specific user
+ID or an `fsGroup`, add them without patching the rendered objects:
+
+```yaml
+podSecurityContext:
+  fsGroup: 65532
+securityContext:
+  readOnlyRootFilesystem: true
+```
+
+The charts do not check the result. The API server and the admission
+policies of the cluster do. The same values can also weaken the
+defaults, for example by removing `runAsNonRoot`, so whoever sets the
+values of an installation decides the security context of its manager.
+The `Ironic` resource created by the BMO chart is not affected: IrSO
+decides the security context of the Ironic pods.
+
 ### CAPM3 and Cluster API
 
 The CAPM3 chart is an alternative to clusterctl, not an extension of it.
@@ -529,7 +558,9 @@ Layer 1, static:
   `clusterctl` variables. BMO also has one with no cluster-scoped objects,
   watched namespaces, `namespaces.create: true` and
   `ironic.create: true`, one with an Ironic endpoint in `ironic.config`,
-  and one with `replicas: 2`. The output is validated against the
+  and one with `replicas: 2`. Every chart has one that adds keys to the
+  security context and removes one, and the job checks that the result
+  is merged with the defaults. The output is validated against the
   Kubernetes and CRD schemas.
 - The comparison of kustomize and chart output.
 
@@ -633,6 +664,9 @@ The upgrade from the previous chart is part of layer 2 of the test plan.
 - **Always setting the `clusterctl` labels on the CRDs.** Differs from
   the kustomize output and labels the CRDs for users who do not use
   `clusterctl move`.
+- **A fixed security context.** Admission policies differ between
+  clusters, and a fixed security context would make users patch the
+  rendered objects with a post-renderer.
 - **A PodDisruptionBudget value, or `replicas` in the IrSO and CAPM3
   charts.** Left out of the first version. Only BMO has other
   installations that depend on its webhooks, and CAPM3 is deployed
