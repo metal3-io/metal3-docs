@@ -19,9 +19,8 @@ Installing Baremetal Operator (BMO) involves usually three steps:
 
 ## Configuration Settings
 
-Review and edit the file `ironic.env` found in `config/default`.
-The operator supports several configuration options for controlling
-its interaction with Ironic.
+This section describes configuration options that can be provided to BMO in
+form of environment variables.
 
 ### Required options
 
@@ -93,7 +92,51 @@ Ironic which IP version it should set on the BMC.
 `IRONIC_INSPECTOR_ENDPOINT` -- The URL for the operator to use when talking to
 Ironic Inspector. Only supported before baremetal-operator 0.5.0.
 
-## Kustomization Configuration
+## Easy installation
+
+If you use the recommended way to install Ironic by creating an `Ironic`
+resource, you can use it to configure BMO to access Ironic. Starting with
+baremetal-operator 0.12, a pre-configured Kustomization is available for this
+scenario.
+
+Create a subdirectory in the working directory (`bmo` in this example) and
+place the following `kustomization.yaml`:
+
+```yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: baremetal-operator-system
+
+# Replace main with the version you want to use, e.g. v0.14.2.
+resources:
+- https://github.com/metal3-io/baremetal-operator/config/use-irso?ref=main
+
+# Same here (making sure the image matches the configuration).
+images:
+- name: quay.io/metal3-io/baremetal-operator
+  newTag: main
+
+# Replace the operator configuration.
+# Provide the corrent name and namespace of the Ironic resource.
+# Additionally, you can set any of the parameters described above.
+configMapGenerator:
+- name: ironic
+  behavior: replace
+  literals:
+  - IRONIC_NAME=ironic
+  - IRONIC_NAMESPACE=baremetal-operator-system
+```
+
+Apply this Kustomization and wait for the rollout:
+
+```sh
+kubectl create namespace baremetal-operator-system || true
+kubectl apply -k bmo
+kubectl rollout status --timeout=120s \
+    -n baremetal-operator-system deployment/baremetal-operator-controller-manager
+```
+
+## Legacy installation
 
 It is possible to deploy `baremetal-operator` with three different operator
 configurations, namely:
@@ -104,7 +147,7 @@ configurations, namely:
 
 The Ironic installation support is deprecated, and IrSO should be used instead.
 
-## Authenticating to Ironic
+### Authenticating to Ironic
 
 Because hosts under the control of Metal³ need to contact the Ironic API during
 inspection and provisioning, it is highly advisable to require authentication
@@ -141,7 +184,7 @@ This mode is configured by files in each authentication subdirectory named
 `username` and `password`, and containing the Basic auth username and password,
 respectively.
 
-## Running Bare Metal Operator with or without Ironic
+### Running Bare Metal Operator with or without Ironic
 
 This section explains the deployment scenarios of deploying Bare Metal
 Operator(BMO) with or without Ironic as well as deploying only Ironic scenario.
@@ -154,7 +197,10 @@ Operator(BMO) with or without Ironic as well as deploying only Ironic scenario.
 
 1. Deploying only Ironic.
 
-### Current structure of baremetal-operator config directory
+As a first step, review and edit the file `ironic.env` found in
+`config/default`.
+
+#### Current structure of baremetal-operator config directory
 
 ```console
 tree config/
@@ -239,7 +285,7 @@ and it deploys only baremetal-operator through kustomization file calling
 `prometheus`, `rbac`, `tls` and `webhook` folders have their own kustomization
 and yaml files. `samples` folder includes yaml representation of sample CRDs.
 
-### Current structure of ironic-deployment directory
+#### Current structure of ironic-deployment directory
 
 ```console
 tree ironic-deployment/
