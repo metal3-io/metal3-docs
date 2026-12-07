@@ -19,7 +19,8 @@ proposal moves past `provisional`.
 ## Summary
 
 Provide one Helm chart for each of Baremetal Operator (BMO), Ironic
-Standalone Operator (IrSO) and Cluster API Provider Metal3 (CAPM3). Each
+Standalone Operator (IrSO), Cluster API Provider Metal3 (CAPM3) and IP
+Address Manager (IPAM). Each
 chart lives in the repository of the component it installs, carries the
 same version as that component, and is published by the component's
 existing release workflow. The charts are added next to the kustomize
@@ -35,8 +36,8 @@ This proposal replaces [single-pod-helm-chart](single-pod-helm-chart.md).
 
 ## Motivation
 
-BMO and IrSO are installed with kustomize. CAPM3 is installed with
-clusterctl, the Cluster API Operator or kustomize. Users who deploy with
+BMO and IrSO are installed with kustomize. CAPM3 and IPAM are installed
+with clusterctl, the Cluster API Operator or kustomize. Users who deploy with
 Helm, or with tools built on Helm, have to copy the `config/` directory
 of each component and patch it.
 
@@ -66,10 +67,10 @@ document.
 ### Non-Goals
 
 - A chart that installs all components together.
-- Charts for IPAM, ironic-image, Cluster API core, cert-manager or the
-  MariaDB operator.
-- Several installations of CAPM3 or of IrSO in one cluster, or limiting
-  either of them to some namespaces.
+- Charts for ironic-image, Cluster API core, cert-manager or the MariaDB
+  operator.
+- Several installations of CAPM3, IPAM or IrSO in one cluster, or
+  limiting any of them to some namespaces.
 - Different versions of one component in one cluster.
 - Replacing or deprecating the kustomize configuration, the release
   manifests or clusterctl.
@@ -90,19 +91,21 @@ document.
 
 ### Target topology
 
-A cluster has one CAPM3 installation and one IrSO installation, both
-watching all namespaces, and one or more BMO installations. Each BMO
+A cluster has one CAPM3 installation, one IPAM installation and one IrSO
+installation, all watching all namespaces, and one or more BMO
+installations. Each BMO
 installation has its own release namespace, its own `Ironic` resource in
 that namespace, and its own watched namespaces.
 
 ```text
 capm3-system    CAPM3           watches all namespaces
+ipam-system     IPAM            watches all namespaces
 irso-system     IrSO            watches all namespaces
 bmo-region-a    BMO + Ironic    watches tenant-a1, tenant-a2
 bmo-region-b    BMO + Ironic    watches tenant-b1
-tenant-a1       BareMetalHosts, Metal3Machines, ...
-tenant-a2       BareMetalHosts, Metal3Machines, ...
-tenant-b1       BareMetalHosts, Metal3Machines, ...
+tenant-a1       BareMetalHosts, Metal3Machines, IPPools, ...
+tenant-a2       BareMetalHosts, Metal3Machines, IPPools, ...
+tenant-b1       BareMetalHosts, Metal3Machines, IPPools, ...
 ```
 
 The namespace names are examples.
@@ -124,7 +127,7 @@ All installations of one component in a cluster run the same version.
 
 #### Story 1
 
-As a user with one BMO, one IrSO and one CAPM3, I install each with
+As a user with one BMO, one IrSO, one CAPM3 and one IPAM, I install each with
 `helm install` and default values and get the same objects that the
 kustomize configuration gives me today, apart from the documented
 differences.
@@ -172,8 +175,8 @@ the real one, see [Versioning and release](#versioning-and-release).
 
 Only BMO can be installed several times and limited to some namespaces,
 so only the BMO chart has values for its cluster-scoped objects. The
-IrSO and CAPM3 charts always create their CRDs, webhooks and ClusterRole
-and always watch all namespaces.
+IrSO, CAPM3 and IPAM charts always create their CRDs, webhooks and
+ClusterRole and always watch all namespaces.
 
 In the BMO chart, CRDs and webhooks share one value and each other kind
 of cluster-scoped object has its own. The value names in this document
@@ -217,7 +220,7 @@ Rules for the BMO chart:
 - Namespaces created by the chart carry `helm.sh/resource-policy: keep`.
   Uninstalling must not delete every host in a namespace.
 
-Rules for all three charts:
+Rules for all charts:
 
 - CRDs carry `helm.sh/resource-policy: keep`. Uninstalling must not
   delete every object of those kinds in the cluster.
@@ -237,13 +240,14 @@ existing kustomize installation requires them.
 | `baremetal-operator` | `baremetal-operator` | `baremetal-operator-system` |
 | `ironic-standalone-operator` | `ironic-standalone-operator` | `ironic-standalone-operator-system` |
 | `cluster-api-provider-metal3` | `capm3` | `capm3-system` |
+| `ip-address-manager` | `ipam` | `metal3-ipam-system` |
 
 ### Watched namespaces
 
 Only the BMO chart has watched namespaces. `watchNamespaces` is a list
 and is passed to the manager as `WATCH_NAMESPACE`, comma-separated. An
-empty list means all namespaces. The IrSO and CAPM3 charts have no such
-value.
+empty list means all namespaces. The IrSO, CAPM3 and IPAM charts have no
+such value.
 
 When a cluster has more than one BMO installation, every one of them
 sets `watchNamespaces`, including the installation that creates the
@@ -313,7 +317,7 @@ ironic:
 
 ### Security context
 
-All three charts have the values `podSecurityContext` and
+All charts have the values `podSecurityContext` and
 `securityContext`, the security context of the manager pod and of the
 manager container. Their defaults are the settings of the kustomize
 configuration: the pod runs as non-root with the `RuntimeDefault`
@@ -340,9 +344,13 @@ values of an installation decides the security context of its manager.
 The `Ironic` resource created by the BMO chart is not affected: IrSO
 decides the security context of the Ironic pods.
 
-### CAPM3 and Cluster API
+### CAPM3, IPAM and Cluster API
 
-The CAPM3 chart is an alternative to clusterctl, not an extension of it.
+CAPM3 is a Cluster API infrastructure provider and IPAM is a Cluster API
+IPAM provider. Besides its own `IPClaim` kind, IPAM serves the
+`IPAddressClaim` objects of Cluster API that refer to its `IPPool`. The
+CAPM3 and IPAM charts are alternatives to clusterctl, not extensions of
+it. The following applies to both.
 
 - The chart sets the labels that the kustomize configuration sets: the
   provider label on all objects and the contract version labels on the
@@ -351,16 +359,17 @@ The CAPM3 chart is an alternative to clusterctl, not an extension of it.
   `clusterctl.cluster.x-k8s.io` label. `clusterctl init` adds that
   label, so an installation from the chart does not have it. The
   `crdLabels` value, a map that is empty by default, puts labels on all
-  CAPM3 CRDs. Without that label, `clusterctl move` leaves all CAPM3
-  objects behind without an error.
+  CRDs of the chart. Without that label, `clusterctl move` leaves all
+  objects of those kinds behind without an error.
 - The chart does not create the inventory object that clusterctl uses to
-  track providers. `clusterctl upgrade` does not manage a CAPM3
-  installed with Helm. A cluster uses either clusterctl or Helm for
-  CAPM3, not both.
+  track providers. `clusterctl upgrade` does not manage a provider
+  installed with Helm. A cluster uses either clusterctl or Helm for each
+  of CAPM3 and IPAM, not both.
 - Settings that clusterctl substitutes into the manifest as variables
   are chart values.
-- Cluster API core, IPAM, cert-manager and the BMO CRDs must be present
-  before CAPM3 is installed. They are not chart dependencies.
+- Cluster API core and cert-manager must be present before IPAM is
+  installed. Cluster API core, IPAM, cert-manager and the BMO CRDs must
+  be present before CAPM3 is installed. They are not chart dependencies.
 
 BMO is not a Cluster API provider, so `clusterctl` never labels its
 CRDs. The [pivoting](../../docs/user-guide/src/capm3/pivoting.md) page
@@ -389,10 +398,11 @@ The kustomize configuration stays as it is and stays authoritative.
 
 - `controller-gen` output (CRDs, manager role rules, webhook rules) is
   copied unchanged into `chart/files/` by the target that generates it
-  today (`make manifests` in BMO and IrSO, `make generate` in CAPM3).
+  today (`make manifests` in BMO and IrSO, `make generate` in CAPM3 and
+IPAM).
 - Each repository already has a CI check that fails when generation
   changes a file. In IrSO it is `git diff --exit-code`, which covers
-  `chart/files/` as it is. In BMO (`hack/generate.sh`) and CAPM3
+  `chart/files/` as it is. In BMO (`hack/generate.sh`), CAPM3 and IPAM
   (`hack/codegen.sh`) it compares checksums of a fixed list of files,
   and `chart/files` is added to that list.
 - Templates read those files with `.Files.Get`. File content is not
@@ -405,7 +415,10 @@ The kustomize configuration stays as it is and stays authoritative.
   `fromYaml`, adds the conversion webhook, the annotation and the
   labels, and writes the result with `toYaml`. The template lists the
   CRDs that get a conversion webhook: `BareMetalHost` and
-  `HardwareData` in BMO, `Ironic` in IrSO, and all CRDs in CAPM3. The
+  `HardwareData` in BMO, `Ironic` in IrSO, all CRDs in CAPM3 but
+  `Metal3ClusterTemplate`, and all CRDs in IPAM. IPAM serves only
+  `v1alpha1`, but its kustomize configuration adds the conversion webhook
+  anyway, and the chart does the same. The
   comparison job below detects when this list and the kustomize patches
   differ.
 - Everything else (Deployment, ServiceAccount, Services, Certificate,
@@ -418,9 +431,9 @@ The kustomize configuration stays as it is and stays authoritative.
   repository. Any other difference fails the job.
 - For BMO, the comparison job uses a value file in `chart/ci/` that
   sets `ironic.name` and `ironic.config` to the content of
-  `config/default/ironic.env`. For CAPM3, the kustomize output contains
-  `clusterctl` variables, so the job renders it with the existing
-  `hack/kustomize-sub.sh`, which applies their default values.
+  `config/default/ironic.env`. For CAPM3 and IPAM, the kustomize output
+  contains `clusterctl` variables, so the job applies their default
+  values, in CAPM3 with the existing `hack/kustomize-sub.sh`.
 
 ### Versioning and release
 
@@ -433,8 +446,8 @@ The kustomize configuration stays as it is and stays authoritative.
   image build, so that it pins the image by digest. The `release` job
   of the release workflow waits for the image build job and passes the
   digest to `make release`, which writes the chart package to `out/`
-  with the other artifacts. CAPM3 already builds its release manifests
-  this way. In BMO and IrSO the `release` job runs in parallel with the
+  with the other artifacts. CAPM3 and IPAM already build their release
+  manifests this way. In BMO and IrSO the `release` job runs in parallel with the
   image build today, so their draft release will wait for the image.
 - The package in `out/` is attached to the GitHub release. A following
   job pushes the same file as an OCI artifact to Quay under the
@@ -451,18 +464,18 @@ The kustomize configuration stays as it is and stays authoritative.
   use the `:warning:` PR prefix so they appear in the release notes.
 
 The release order in [releasing.md](../../processes/releasing.md) does
-not change. IrSO is already released before BMO.
+not change. IPAM is already released before CAPM3, and IrSO before BMO.
 
 ### Implementation Details/Notes/Constraints
 
 - Helm stores the chart and the rendered objects in a Secret limited to
   1 MiB. Stored twice, compressed and encoded, the CRDs take about 88
-  KiB for BMO, 139 KiB for IrSO and 70 KiB for CAPM3. CRDs in the chart
-  templates are therefore not a size problem, and a separate CRD chart
-  is not needed.
+  KiB for BMO, 139 KiB for IrSO, 70 KiB for CAPM3 and 8 KiB for IPAM.
+  CRDs in the chart templates are therefore not a size problem, and a
+  separate CRD chart is not needed.
 - Helm's `crds/` directory is not used. Helm cannot switch it off with a
   value and never upgrades the CRDs in it.
-- Parsing the CRDs of all three components with `fromYaml` and writing
+- Parsing the CRDs of all four components with `fromYaml` and writing
   them with `toYaml` was checked with Helm 4.3 and leaves their content
   unchanged.
 - cert-manager is the only supported source of webhook certificates in
@@ -500,13 +513,13 @@ not change. IrSO is already released before BMO.
   a `values.schema.json`, and the first version exposes only values
   that a test uses.
 - **Cluster-wide Secret access.** Unchanged from today for default
-  values. `clusterRole.enabled: false` limits it for BMO. IrSO and
-  CAPM3 always have cluster-wide access.
+  values. `clusterRole.enabled: false` limits it for BMO. IrSO, CAPM3
+  and IPAM always have cluster-wide access.
 
 ### Work Items
 
-In each of baremetal-operator, ironic-standalone-operator and
-cluster-api-provider-metal3:
+In each of baremetal-operator, ironic-standalone-operator,
+cluster-api-provider-metal3 and ip-address-manager:
 
 1. Add `chart/` with templates, default values and a values schema.
 1. Extend the generation target to copy generated files into
@@ -527,10 +540,10 @@ Outside these repositories:
 1. Create the chart repositories in the Quay organization and decide
    their names.
 1. Add a Helm deployment path to metal3-dev-env, so that the CAPM3 e2e
-   tests in Jenkins can deploy with the charts.
+   tests in Jenkins can deploy BMO, IrSO, IPAM and CAPM3 with the charts.
 1. Add the CI jobs to project-infra where they are required for merging.
-1. In metal3-docs: add Helm installation to the BMO, IrSO and CAPM3
-   installation pages, including the procedure for several BMO
+1. In metal3-docs: add Helm installation to the BMO, IrSO, CAPM3 and
+   IPAM installation pages, including the procedure for several BMO
    installations, state the chart support status in the version support
    page, and list the chart among the release artifacts.
 
@@ -553,9 +566,9 @@ Layer 1, static:
 
 - `helm lint`.
 - `helm template` with each value file in `chart/ci/`. Every chart has
-  one for the defaults. BMO and CAPM3 each have one that sets the CRD
-  labels value, and the CAPM3 one also sets the values that replace the
-  `clusterctl` variables. BMO also has one with no cluster-scoped objects,
+  one for the defaults. BMO, CAPM3 and IPAM each have one that sets the
+  CRD labels value, and the CAPM3 and IPAM ones also set the values that
+  replace the `clusterctl` variables. BMO also has one with no cluster-scoped objects,
   watched namespaces, `namespaces.create: true` and
   `ironic.create: true`, one with an Ironic endpoint in `ironic.config`,
   and one with `replicas: 2`. Every chart has one that adds keys to the
@@ -581,16 +594,21 @@ Layer 2, installation in a kind cluster in GitHub Actions:
   Namespaces and that each manager only reconciles hosts in its own
   namespaces.
 - CAPM3: install cert-manager, Cluster API core, IPAM and the BMO CRDs
-  first, then the chart. The BMO CRDs are taken from the BMO version in
-  the CAPM3 `go.mod`. No BMO manager runs in this test.
+  first, then the chart. IPAM and the BMO CRDs are taken from the
+  versions in the CAPM3 `go.mod`. IPAM is installed with its chart once
+  a chart of that version is released, and from its release manifest
+  until then. No BMO manager runs in this test.
+- IPAM: install cert-manager and Cluster API core first, then the chart.
 
 Layer 3, existing system tests deployed with the charts:
 
-- IrSO functional tests and BMO e2e tests get a chart deployment
-  variant that runs periodically and can be requested on a pull request.
-- CAPM3 e2e tests in Jenkins deploy BMO, IrSO and CAPM3 with the charts
-  through metal3-dev-env. This path sets the CRD labels values of the
-  BMO and CAPM3 charts, which the pivoting tests need.
+- IrSO functional tests, BMO e2e tests and IPAM e2e tests get a chart
+  deployment variant that runs periodically and can be requested on a
+  pull request. The IPAM variant sets the CRD labels value, which its
+  pivoting test needs.
+- CAPM3 e2e tests in Jenkins deploy BMO, IrSO, IPAM and CAPM3 with the
+  charts through metal3-dev-env. This path sets the CRD labels values of
+  the BMO, CAPM3 and IPAM charts, which the pivoting tests need.
 
 The comparison job needs care: it must normalize object order and
 generated names without hiding real differences.
@@ -634,7 +652,7 @@ The upgrade from the previous chart is part of layer 2 of the test plan.
 - With several BMO installations, all of them depend on the one that
   serves the webhooks.
 - Only BMO can be limited to some namespaces and to namespaced
-  permissions. IrSO and CAPM3 keep cluster-wide access.
+  permissions. IrSO, CAPM3 and IPAM keep cluster-wide access.
 
 ## Alternatives
 
@@ -667,10 +685,10 @@ The upgrade from the previous chart is part of layer 2 of the test plan.
 - **A fixed security context.** Admission policies differ between
   clusters, and a fixed security context would make users patch the
   rendered objects with a post-renderer.
-- **A PodDisruptionBudget value, or `replicas` in the IrSO and CAPM3
-  charts.** Left out of the first version. Only BMO has other
-  installations that depend on its webhooks, and CAPM3 is deployed
-  without leader election today, so a second replica would need a
+- **A PodDisruptionBudget value, or `replicas` in the IrSO, CAPM3 and
+  IPAM charts.** Left out of the first version. Only BMO has other
+  installations that depend on its webhooks, and CAPM3 and IPAM are
+  deployed without leader election today, so a second replica would need a
   further difference from the kustomize output.
 - **Admission webhooks per installation with namespace selectors.**
   Gives each installation its own failure domain, but every installation
@@ -679,15 +697,15 @@ The upgrade from the previous chart is part of layer 2 of the test plan.
 - **A webhook-only BMO installation.** Needs a flag in the binary to
   turn controllers off. Possible later without changing the chart
   values.
-- **The same values in the IrSO and CAPM3 charts.** Both are installed
-  once and watch all namespaces, so turning their CRDs, webhooks or
+- **The same values in the IrSO, CAPM3 and IPAM charts.** All are
+  installed once and watch all namespaces, so turning their CRDs, webhooks or
   ClusterRole off only produces an installation that does not work.
 - **Different versions per installation.** Requires CRDs to be released
   separately from the charts and one designated installation to serve
   conversion for all versions. Not needed for the target use.
-- **Namespace scoping for IrSO and CAPM3.** Both binaries accept one
-  watched namespace, but neither project ships or tests namespaced
-  Roles, and the CAPM3 CRD migration needs cluster-scoped access to
+- **Namespace scoping for IrSO, CAPM3 and IPAM.** All three binaries
+  accept one watched namespace, but none of the projects ships or tests
+  namespaced Roles, and the CAPM3 CRD migration needs cluster-scoped access to
   CRDs. It can be added later as new values without breaking existing
   ones.
 - **The `Ironic` resource in the IrSO chart, or in no chart.** The BMO
@@ -699,8 +717,11 @@ The upgrade from the previous chart is part of layer 2 of the test plan.
   `0.15.0+chart.1`. Version comparison ignores build metadata, so tools
   do not see the revision as newer, and registries cannot store `+` in a
   tag.
-- **A classic Helm repository.** Needs an index shared by three
-  repositories or three repository URLs.
+- **IPAM in the CAPM3 chart.** IPAM has its own repository and release,
+  and clusterctl installs it as a separate provider. A user of the
+  Cluster API IPAM contract may also run IPAM without CAPM3.
+- **A classic Helm repository.** Needs an index shared by four
+  repositories or four repository URLs.
 - **Generating the charts from the kustomize output**, or rendering the
   release manifests from the charts. The first cannot express the
   values for cluster-scoped objects well. The second changes the release
