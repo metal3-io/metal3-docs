@@ -93,7 +93,8 @@ Metal3 relies on baseboard management controllers to manage the baremetal
 servers, so we need something similar for our virtual machines. This comes in
 the form of [sushy-tools](https://docs.openstack.org/sushy/latest/).
 
-We need to create a configuration file for sushy-tools:
+Create a configuration file for sushy-tools and save it as
+`sushy-emulator.conf` in `${QUICK_START_BASE}`.
 
 ```conf
 {{#embed-github repo:"metal3-io/metal3-docs" branch:"main" path:"hack/quick-start/sushy-emulator.conf"}}
