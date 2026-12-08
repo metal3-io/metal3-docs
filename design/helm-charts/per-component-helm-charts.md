@@ -315,26 +315,55 @@ ironic:
   # spec: passed to the Ironic resource unchanged
 ```
 
+### Global values
+
+Some settings mean the same in every chart. They are Helm `global`
+values, which every chart reads and every chart's values schema accepts,
+also where the chart does not use them. The charts are separate
+releases, not subcharts of one chart, so a global value takes effect in
+each installation that is given it. A cluster can keep one file with its
+global values and pass it to every `helm install`.
+
+| Value | Default | Meaning |
+| ----- | ------- | ------- |
+| `global.imageRegistry` | `quay.io/metal3-io` | Registry and path of the manager image |
+| `global.podSecurityContext` | empty | Added to the security context of the manager pod |
+| `global.securityContext` | empty | Added to the security context of the manager container |
+| `global.clusterctl.move` | `false` | Labels CRDs for `clusterctl move`, see [Pivoting](#pivoting) |
+
+The manager image is `<registry>/<image.name>:<image.tag>`. The registry
+is `image.registry` of the chart if it is set, and
+`global.imageRegistry` otherwise. `image.name` defaults to the image
+name of the component and `image.tag` to the chart `appVersion` with a
+leading `v`. A cluster that mirrors all Metal3 images sets only
+`global.imageRegistry`. The global value does not change the images that
+IrSO deploys for Ironic, which IrSO's own configuration sets.
+
 ### Security context
 
-All charts have the values `podSecurityContext` and
-`securityContext`, the security context of the manager pod and of the
-manager container. Their defaults are the settings of the kustomize
-configuration: the pod runs as non-root with the `RuntimeDefault`
-seccomp profile, and the container runs as user and group 65532, without
-privilege escalation and without capabilities.
+The security context of the manager pod and of the manager container is
+built from three layers, each merged into the one before as Helm merges
+maps:
 
-Values given at installation are merged into the defaults, as Helm
-merges maps. A key set to `null` is removed, and a list replaces the
-default list. This lets clusters whose admission policies require
-further settings, such as a read-only root filesystem, a specific user
-ID or an `fsGroup`, add them without patching the rendered objects:
+1. The defaults of the chart, which are the settings of the kustomize
+   configuration: the pod runs as non-root with the `RuntimeDefault`
+   seccomp profile, and the container runs as user and group 65532,
+   without privilege escalation and without capabilities.
+1. `global.podSecurityContext` and `global.securityContext`.
+1. `podSecurityContext` and `securityContext` of the chart.
+
+A key set to `null` in a later layer is removed, and a list replaces the
+list of an earlier layer. This lets clusters whose admission policies
+require further settings, such as a read-only root filesystem, a
+specific user ID or an `fsGroup`, set them once for all charts without
+patching the rendered objects, and still differ for one chart:
 
 ```yaml
-podSecurityContext:
-  fsGroup: 65532
-securityContext:
-  readOnlyRootFilesystem: true
+global:
+  podSecurityContext:
+    fsGroup: 65532
+  securityContext:
+    readOnlyRootFilesystem: true
 ```
 
 The charts do not check the result. The API server and the admission
@@ -355,12 +384,6 @@ it. The following applies to both.
 - The chart sets the labels that the kustomize configuration sets: the
   provider label on all objects and the contract version labels on the
   CRDs.
-- `clusterctl move` only looks at kinds whose CRD carries the
-  `clusterctl.cluster.x-k8s.io` label. `clusterctl init` adds that
-  label, so an installation from the chart does not have it. The
-  `crdLabels` value, a map that is empty by default, puts labels on all
-  CRDs of the chart. Without that label, `clusterctl move` leaves all
-  objects of those kinds behind without an error.
 - The chart does not create the inventory object that clusterctl uses to
   track providers. `clusterctl upgrade` does not manage a provider
   installed with Helm. A cluster uses either clusterctl or Helm for each
@@ -371,26 +394,36 @@ it. The following applies to both.
   installed. Cluster API core, IPAM, cert-manager and the BMO CRDs must
   be present before CAPM3 is installed. They are not chart dependencies.
 
-BMO is not a Cluster API provider, so `clusterctl` never labels its
-CRDs. The [pivoting](../../docs/user-guide/src/capm3/pivoting.md) page
-tells users to label them by hand, and the CAPM3 e2e tests label the
-`BareMetalHost` and `HardwareData` CRDs. In the BMO chart,
-`crdsAndWebhooks.crdLabels` does this at installation. It is a map from
-CRD name to labels and is empty by default. It is keyed by CRD name
-because the two CRDs need different labels and the other BMO CRDs need
-none:
+### Pivoting
 
-```yaml
-crdsAndWebhooks:
-  crdLabels:
-    baremetalhosts.metal3.io:
-      clusterctl.cluster.x-k8s.io: ""
-      clusterctl.cluster.x-k8s.io/move: ""
-      clusterctl.cluster.x-k8s.io/move-hierarchy: ""
-    hardwaredata.metal3.io:
-      clusterctl.cluster.x-k8s.io: ""
-      clusterctl.cluster.x-k8s.io/move: ""
-```
+`clusterctl move` only moves kinds whose CRD carries the
+`clusterctl.cluster.x-k8s.io` label, or the
+`clusterctl.cluster.x-k8s.io/move` or
+`clusterctl.cluster.x-k8s.io/move-hierarchy` label. `clusterctl init`
+adds the first label to the CRDs of CAPM3 and IPAM, so an installation
+from a chart does not have it. BMO is not a Cluster API provider, so
+`clusterctl` never labels its CRDs. The
+[pivoting](../../docs/user-guide/src/capm3/pivoting.md) page tells users
+to label them by hand, and the CAPM3 e2e tests label the `BareMetalHost`
+and `HardwareData` CRDs. Without these labels, `clusterctl move` leaves
+all objects of those kinds behind without an error.
+
+`global.clusterctl.move: true` sets the labels at installation. Each
+chart knows which of its CRDs need which labels, so the person
+installing does not name labels or CRDs:
+
+| Chart | CRDs | Labels |
+| ----- | ---- | ------ |
+| `baremetal-operator` | `BareMetalHost` | `clusterctl.cluster.x-k8s.io`, `clusterctl.cluster.x-k8s.io/move`, `clusterctl.cluster.x-k8s.io/move-hierarchy` |
+| `baremetal-operator` | `HardwareData` | `clusterctl.cluster.x-k8s.io`, `clusterctl.cluster.x-k8s.io/move` |
+| `cluster-api-provider-metal3` | all | `clusterctl.cluster.x-k8s.io` |
+| `ip-address-manager` | all | `clusterctl.cluster.x-k8s.io` |
+| `ironic-standalone-operator` | none | none |
+
+All labels have an empty value. IrSO objects are not moved: the target
+cluster gets its own IrSO and Ironic. In the BMO chart the value only
+has an effect in the installation with `crdsAndWebhooks.enabled: true`,
+which creates the CRDs.
 
 ### Source of truth
 
@@ -566,15 +599,18 @@ Layer 1, static:
 
 - `helm lint`.
 - `helm template` with each value file in `chart/ci/`. Every chart has
-  one for the defaults. BMO, CAPM3 and IPAM each have one that sets the
-  CRD labels value, and the CAPM3 and IPAM ones also set the values that
-  replace the `clusterctl` variables. BMO also has one with no cluster-scoped objects,
-  watched namespaces, `namespaces.create: true` and
-  `ironic.create: true`, one with an Ironic endpoint in `ironic.config`,
-  and one with `replicas: 2`. Every chart has one that adds keys to the
-  security context and removes one, and the job checks that the result
-  is merged with the defaults. The output is validated against the
-  Kubernetes and CRD schemas.
+  one for the defaults, and the same file with all global values, which
+  every chart must accept. With that file the job checks the image
+  registry, the CRD labels of [Pivoting](#pivoting), and that the
+  security context merges defaults, global and chart values in that
+  order, including a removed key. Every chart also has one where
+  `image.registry` overrides `global.imageRegistry`. The CAPM3 and IPAM
+  charts have one that sets the values that replace the `clusterctl`
+  variables. BMO also has one with no cluster-scoped objects, watched
+  namespaces, `namespaces.create: true` and `ironic.create: true`, one
+  with an Ironic endpoint in `ironic.config`, and one with
+  `replicas: 2`. The output is validated against the Kubernetes and
+  CRD schemas.
 - The comparison of kustomize and chart output.
 
 The existing generation check covers `chart/files/`, see
@@ -604,11 +640,12 @@ Layer 3, existing system tests deployed with the charts:
 
 - IrSO functional tests, BMO e2e tests and IPAM e2e tests get a chart
   deployment variant that runs periodically and can be requested on a
-  pull request. The IPAM variant sets the CRD labels value, which its
-  pivoting test needs.
+  pull request. The IPAM variant sets `global.clusterctl.move`, which
+  its pivoting test needs.
 - CAPM3 e2e tests in Jenkins deploy BMO, IrSO, IPAM and CAPM3 with the
-  charts through metal3-dev-env. This path sets the CRD labels values of
-  the BMO, CAPM3 and IPAM charts, which the pivoting tests need.
+  charts through metal3-dev-env. This path passes
+  `global.clusterctl.move: true` to all charts, which the pivoting
+  tests need.
 
 The comparison job needs care: it must normalize object order and
 generated names without hiding real differences.
@@ -682,14 +719,24 @@ The upgrade from the previous chart is part of layer 2 of the test plan.
 - **Always setting the `clusterctl` labels on the CRDs.** Differs from
   the kustomize output and labels the CRDs for users who do not use
   `clusterctl move`.
+- **A CRD label value in each chart**, a map of labels for all CRDs, or
+  for BMO a map from CRD name to labels. The person installing would
+  have to know which CRD needs which label, and would set the same
+  intent separately in three charts.
+- **Global values in an umbrella chart.** Helm passes global values to
+  subcharts, but a chart that installs all components is a non-goal.
+  Passing one file to each installation gives the same result.
+- **A full image repository value.** A cluster that mirrors the Metal3
+  images would set it in every chart. Splitting registry and name lets
+  one global value cover all charts.
 - **A fixed security context.** Admission policies differ between
   clusters, and a fixed security context would make users patch the
   rendered objects with a post-renderer.
 - **A PodDisruptionBudget value, or `replicas` in the IrSO, CAPM3 and
   IPAM charts.** Left out of the first version. Only BMO has other
   installations that depend on its webhooks, and CAPM3 and IPAM are
-  deployed without leader election today, so a second replica would need a
-  further difference from the kustomize output.
+  deployed without leader election today, so a second replica would
+  need a further difference from the kustomize output.
 - **Admission webhooks per installation with namespace selectors.**
   Gives each installation its own failure domain, but every installation
   then needs a cluster-scoped webhook configuration, and conversion is
@@ -698,15 +745,16 @@ The upgrade from the previous chart is part of layer 2 of the test plan.
   turn controllers off. Possible later without changing the chart
   values.
 - **The same values in the IrSO, CAPM3 and IPAM charts.** All are
-  installed once and watch all namespaces, so turning their CRDs, webhooks or
-  ClusterRole off only produces an installation that does not work.
+  installed once and watch all namespaces, so turning their CRDs,
+  webhooks or ClusterRole off only produces an installation that does
+  not work.
 - **Different versions per installation.** Requires CRDs to be released
   separately from the charts and one designated installation to serve
   conversion for all versions. Not needed for the target use.
 - **Namespace scoping for IrSO, CAPM3 and IPAM.** All three binaries
   accept one watched namespace, but none of the projects ships or tests
-  namespaced Roles, and the CAPM3 CRD migration needs cluster-scoped access to
-  CRDs. It can be added later as new values without breaking existing
+  namespaced Roles, and the CAPM3 CRD migration needs cluster-scoped
+  access to CRDs. It can be added later as new values without breaking existing
   ones.
 - **The `Ironic` resource in the IrSO chart, or in no chart.** The BMO
   chart was chosen because BMO and Ironic are one-to-one.
