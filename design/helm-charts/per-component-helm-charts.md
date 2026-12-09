@@ -171,6 +171,13 @@ chart/
 `Chart.yaml` in git has a placeholder version. The release workflow sets
 the real one, see [Versioning and release](#versioning-and-release).
 
+As a follow-up after the first charts land, each chart gets a generated
+`README.md` that documents every value: its type, default and allowed
+values from `values.schema.json`, and its description from the comments
+in `values.yaml`. A Makefile target regenerates it whenever `values.yaml`
+or `values.schema.json` changes, and the generation check fails when the
+committed file is out of date.
+
 ### Cluster-scoped objects
 
 Only BMO can be installed several times and limited to some namespaces,
@@ -562,6 +569,9 @@ cluster-api-provider-metal3 and ip-address-manager:
 1. Extend `make release`, the release workflow and
    `hack/verify-release.sh`, and update `docs/releasing.md`. In BMO and
    IrSO, make the `release` job wait for the image build.
+1. Follow-up: generate the values documentation of the chart, with a
+   Makefile target and the generation check, see
+   [Chart layout](#chart-layout).
 
 In baremetal-operator only:
 
