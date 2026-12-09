@@ -35,7 +35,7 @@ spec:
   online: true
   bootMACAddress: 00:5c:52:31:3a:9c
   bootMode: UEFISecureBoot
-  ...
+  # ...
 ```
 
 This will enable UEFI before booting the instance and disable it when

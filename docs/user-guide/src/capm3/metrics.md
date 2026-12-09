@@ -70,7 +70,7 @@ metrics directly:
 
 1. Create a test pod with curl installed:
 
-   ```YAML
+   ```bash
     cat <<EOF | kubectl apply -f -
     apiVersion: v1
     kind: Pod

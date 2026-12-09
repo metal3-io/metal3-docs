@@ -28,11 +28,11 @@ plane via the `controlPlaneRef` field:
 
 ``` yaml
 controlPlaneRef:
-    apiVersion: controlplane.cluster.x-k8s.io/v1beta1
-    kind: KubeadmControlPlane
-    name: test1
-    namespace: metal3
-````
+  apiVersion: controlplane.cluster.x-k8s.io/v1beta1
+  kind: KubeadmControlPlane
+  name: test1
+  namespace: metal3
+```
 
 This object defines the cluster and links it to the control plane configuration.
 
@@ -48,11 +48,11 @@ bare metal machines running under the controlplane nodes.
 
 ``` yaml
 machineTemplate:
-   infrastructureRef:
-     apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
-     kind: Metal3MachineTemplate
-     name: test1-controlplane
-     namespace: metal3
+  infrastructureRef:
+    apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+    kind: Metal3MachineTemplate
+    name: test1-controlplane
+    namespace: metal3
 ```
 
 ### 3. `KubeadmConfigTemplate`
@@ -86,7 +86,7 @@ machines. `BareMetalHost` represents bare metal server, and hence
 
 ``` yaml
 status:
-...
+  # ...
   renderedData:
     name: test1-controlplane-template-0
     namespace: metal3
@@ -165,6 +165,7 @@ If we continue the example above, the corresponding configuration in
 `Metal3DataTemplate` is
 
 ``` yaml
+spec:
   networkData:
     links:
       ethernets:
