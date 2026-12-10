@@ -106,18 +106,21 @@ status:
   # ...
 ```
 
-The firmware update for the components are only executed when the host is in
-`preparing` state. When adding a new `BareMetalHost` and manually creating the
-`HostFirmwareComponents` resource for it, you can specify the updates that
-must occur for that host before it goes to `available`.
+By default, the firmware update for the components is only executed when the
+host is in `preparing` state. When adding a new `BareMetalHost` and manually
+creating the `HostFirmwareComponents` resource for it, you can specify the
+updates that must occur for that host before it goes to `available`.
 
-In case you have a host that is `provisioned`, and you would like to execute a
-firmware update, you will need to edit the `HostFirmwareComponents` CR and
-then trigger [deprovisioning](./provisioning.md) so it can go to `preparing`
-to execute the updates.
+In case you have a host that is `provisioned`, you can update its firmware
+without deprovisioning it by using
+[Live Updates / Servicing](./live_updates_servicing.md): create a
+`HostUpdatePolicy` for the host with `firmwareUpdates: onReboot`, edit the
+`HostFirmwareComponents` CR, then reboot the host. Otherwise, edit the
+`HostFirmwareComponents` CR and trigger [deprovisioning](./provisioning.md)
+so the host goes to `preparing` to execute the updates.
 
 The newer information about the firmware for the host will only be available
-in the CRD after the host moves to `preparing`.
+in the CRD after the host moves to `preparing` or finishes servicing.
 
 ```yaml
 apiVersion: metal3.io/v1alpha1
