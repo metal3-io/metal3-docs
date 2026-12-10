@@ -63,34 +63,27 @@ client certificate SAN validation.
 
 ### Available options
 
-`DEPLOY_RAMDISK_URL` -- The URL for the ramdisk of the image
-containing the Ironic agent. Optional if Ironic is configured with the right
-image.
+`FEATURE_GATES` (BMO 0.15+) -- The list of feature gates to enable. These allow
+access to less stable and tested features.
 
-`DEPLOY_KERNEL_URL` -- The URL for the kernel to go with the deploy
-ramdisk. Optional if Ironic is configured with the right image.
+`PROVISIONING_LIMIT` -- The desired maximum number of hosts that could be
+(de)provisioned simultaneously by the Operator. The limit does not apply to
+hosts that use virtual media for provisioning. The Operator will try to enforce
+this limit, but overflows could happen in case of slow provisioners or
+higher number of concurrent reconciles. For such reasons, it is highly
+recommended to keep `BMO_CONCURRENCY` value lower than the requested
+`PROVISIONING_LIMIT`. Default is 20.
 
-`DEPLOY_ISO_URL` -- The URL for the ISO containing the Ironic agent for
-drivers that support ISO boot. Optional if kernel/ramdisk are set.
+`PROVISIONING_NETWORK_DISABLED` -- Set to `true` if your deployment does not
+feature a provisioning network. This option disables drivers that require a
+provisioning network (such as IPMI).
 
-`BMO_CONCURRENCY` -- The number of concurrent reconciles performed by the
-Operator. Default is the number of CPUs, but no less than 2 and no more than 8.
+`WATCH_NAMESPACE` -- Namespace(s) for the operator to watch. Empty watches all
+namespaces. A comma-separated list watches several namespaces (BMO 0.12+).
 
-`PROVISIONING_LIMIT` -- The desired maximum number of hosts that could be (de)provisioned
-simultaneously by the Operator. The limit does not apply to hosts that use
-virtual media for provisioning. The Operator will try to enforce this limit,
-but overflows could happen in case of slow provisioners and / or higher number of
-concurrent reconciles. For such reasons, it is highly recommended to keep
-BMO_CONCURRENCY value lower than the requested PROVISIONING_LIMIT. Default is 20.
-
-`IRONIC_EXTERNAL_URL_V6` -- This is the URL where Ironic will find the image
-for nodes that use IPv6. In dual stack environments, this can be used to tell
-Ironic which IP version it should set on the BMC.
-
-### Deprecated options
-
-`IRONIC_INSPECTOR_ENDPOINT` -- The URL for the operator to use when talking to
-Ironic Inspector. Only supported before baremetal-operator 0.5.0.
+For a complete list of all available options and feature gates, see
+[configuration.md](https://github.com/metal3-io/baremetal-operator/blob/main/docs/configuration.md)
+from the corresponding release branch.
 
 ## Easy installation
 
