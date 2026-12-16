@@ -27,6 +27,7 @@
     "autoscaler",
     "aws",
     "backend",
+    "backports",
     "baremetal",
     "BareMetalHost",
     "BareMetalHosts",

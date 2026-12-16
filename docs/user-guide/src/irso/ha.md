@@ -56,7 +56,7 @@ spec:
   tls:
     certificateName: ironic-tls
     insecureRPC: false
-  version: "39.0"
+  version: "40.0"
 ```
 
 This configuration installs an Ironic replica on every Kubernetes node. You may

@@ -79,17 +79,20 @@ supported releases. Following table summarizes BMO release/test process:
 ## Ironic-image
 
 Since `v23.1.0`, Ironic follows the semantic versioning scheme for its own
-release cycle, the same way as CAPM3 and IPAM. Two or three branches are
-maintained as supported releases.
+release cycle, the same way as CAPM3 and IPAM. Three branches are maintained as
+supported releases. Up to two older branches remain tested for compatibility
+with supported Metal3 releases. Bug-fix backports depend on upstream Ironic
+branch availability.
 
 Following table summarizes Ironic-image release/test process:
 
 | Minor release | Status    | Ironic Branch       |
 | ------------- | --------- | ------------------- |
+| v40.0         | Supported | bugfix/40.0         |
 | v39.0         | Supported | stable/2026.2       |
 | v38.0         | Supported | bugfix/38.0         |
-| v37.0         | Supported | bugfix/37.0         |
-| v35.0         | Supported | stable/2026.1       |
+| v37.0         | Tested    | bugfix/37.0         |
+| v35.0         | Tested    | stable/2026.1       |
 | v34.0         | EOL       | bugfix/34.0 (EOL)   |
 | v33.0         | EOL       | bugfix/33.0 (EOL)   |
 | v32.0         | EOL       | stable/2025.2       |
@@ -109,24 +112,28 @@ Following table summarizes Ironic-image release/test process:
 Ironic Standalone Operator (IrSO) follows the semantic versioning scheme for its
 own release cycle, the same way as CAPM3 and IPAM. A major and minor version can
 be supplied to the `Ironic` resource to request a specific branch of ironic-image
-(and thus Ironic). Here are supported version values for each branch and release
-of the operator:
+(and thus Ironic). Here are supported Ironic version values for each operator
+release series (`x` represents patch versions):
 
-| Operator version | Ironic version(s)                    | Default version | Support status |
-| ---------------- | ------------------------------------ | --------------- | -------------- |
-| latest (main)    | latest, 39.0, 38.0, 37.0             | latest          | Supported      |
-| 0.12.0           | 39.0, 38.0, 37.0                     | 39.0            | Supported      |
-| 0.11.0           | 38.0, 37.0, 35.0                     | 38.0            | Supported      |
-| 0.10.0           | 37.0, 35.0, 34.0                     | 37.0            | Tested         |
-| 0.9.0            | 35.0, 34.0, 33.0                     | 35.0            | EOL            |
-| 0.8.0            | 34.0, 33.0, 32.0                     | 34.0            | EOL            |
-| 0.7.0            | 33.0, 32.0, 31.0                     | 33.0            | EOL            |
-| 0.6.0            | 32.0, 31.0, 30.0                     | 32.0            | EOL            |
-| 0.5.0            | 31.0, 30.0, 29.0, 28.0, 27.0         | 31.0            | EOL            |
-| 0.4.0            | 30.0, 29.0, 28.0, 27.0               | 30.0            | EOL            |
-| 0.3.0            | 29.0, 28.0, 27.0                     | latest          | EOL            |
-| 0.2.0            | 28.0, 27.0                           | latest          | EOL            |
-| 0.1.0            | 27.0                                 | latest          | EOL            |
+| Operator release series | Ironic version(s)                    | Default version | Support status |
+| ----------------------- | ------------------------------------ | --------------- | -------------- |
+| latest (main)           | latest, 40.0, 39.0, 38.0               | latest          | Supported      |
+| 0.13.x                  | 40.0, 39.0, 38.0                      | 40.0            | Supported      |
+| 0.12.x                  | 39.0, 38.0, 37.0                      | 39.0            | Supported      |
+| 0.11.x                  | 38.0, 37.0, 35.0                      | 38.0            | Tested         |
+| 0.10.x                  | 37.0, 35.0, 34.0                      | 37.0            | Tested         |
+| 0.9.x                   | 35.0, 34.0, 33.0                      | 35.0            | EOL            |
+| 0.8.x                   | 34.0, 33.0, 32.0                      | 34.0            | EOL            |
+| 0.7.x                   | 33.0, 32.0, 31.0                      | 33.0            | EOL            |
+| 0.6.x                   | 32.0, 31.0, 30.0                      | 32.0            | EOL            |
+| 0.5.x                   | 31.0, 30.0, 29.0, 28.0, 27.0          | 31.0            | EOL            |
+| 0.4.x                   | 30.0, 29.0, 28.0, 27.0                | 30.0            | EOL            |
+| 0.3.x                   | 29.0, 28.0, 27.0                      | latest          | EOL            |
+| 0.2.x                   | 28.0, 27.0                            | latest          | EOL            |
+| 0.1.x                   | 27.0                                 | latest          | EOL            |
+
+IrSO 0.10.x remains Tested temporarily while existing downstream CI pins are
+migrated to newer operator releases.
 
 **NOTE:** the special version value `latest` always installs the latest
 available version of ironic-image and Ironic. This version value is
@@ -147,12 +154,15 @@ Here are some examples:
 - quay.io/metal3-io/cluster-api-provider-metal3:v1.14.0
 - quay.io/metal3-io/baremetal-operator:v0.14.0
 - quay.io/metal3-io/ip-address-manager:v1.14.0
-- quay.io/metal3-io/ironic:v39.0.0
-- quay.io/metal3-io/ironic-standalone-operator:v0.12.0
+- quay.io/metal3-io/ironic:v40.0.0
+- quay.io/metal3-io/ironic-standalone-operator:v0.13.0
 
 ## CI Test Matrix
 
 The table describes which branches/image-tags are tested in each periodic CI tests:
+
+These combinations follow the CI job configuration and do not necessarily use
+the latest component releases listed above.
 
 <!-- markdownlint-disable MD013 -->
 
