@@ -9,9 +9,12 @@
 
 ## Status
 
-provisional
+replaced
 
 ## Summary
+
+*This design was replaced by
+[per-component-helm-charts](per-component-helm-charts.md).*
 
 Provide a Helm chart to deploy Metal3 and Ironic as a single
 pod in a Kubernetes cluster.
