@@ -17,9 +17,10 @@ Cluster API Provider Metal3
 
 | Minor release | API version | Status    |
 | ------------- | ----------- | --------- |
+| v1.15         | v1beta2     | Supported |
 | v1.14         | v1beta2     | Supported |
-| v1.13         | v1beta2     | Supported |
-| v1.12         | v1beta1     | tested    |
+| v1.13         | v1beta2     | Tested    |
+| v1.12         | v1beta1     | EOL       |
 | v1.11         | v1beta1     | EOL       |
 | v1.10         | v1beta1     | EOL       |
 | v1.9          | v1beta1     | EOL       |
@@ -36,9 +37,10 @@ IP Address Manager
 
 | Minor release | API version | Status    |
 | ------------- | ----------- | --------- |
+| v1.15         | v1beta2     | Supported |
 | v1.14         | v1beta2     | Supported |
-| v1.13         | v1beta2     | Supported |
-| v1.12         | v1beta1     | Tested    |
+| v1.13         | v1beta2     | Tested    |
+| v1.12         | v1beta1     | EOL       |
 | v1.11         | v1beta1     | EOL       |
 | v1.10         | v1beta1     | EOL       |
 | v1.9          | v1beta1     | EOL       |
@@ -62,9 +64,10 @@ supported releases. Following table summarizes BMO release/test process:
 
 | Minor release | Status    |
 | ------------- | --------- |
+| v0.15         | Supported |
 | v0.14         | Supported |
-| v0.13         | Supported |
-| v0.12         | Tested    |
+| v0.13         | Tested    |
+| v0.12         | EOL       |
 | v0.11         | EOL       |
 | v0.10         | EOL       |
 | v0.9          | EOL       |
@@ -117,19 +120,19 @@ release series (`x` represents patch versions):
 
 | Operator release series | Ironic version(s)                    | Default version | Support status |
 | ----------------------- | ------------------------------------ | --------------- | -------------- |
-| latest (main)           | latest, 40.0, 39.0, 38.0               | latest          | Supported      |
-| 0.13.x                  | 40.0, 39.0, 38.0                      | 40.0            | Supported      |
-| 0.12.x                  | 39.0, 38.0, 37.0                      | 39.0            | Supported      |
-| 0.11.x                  | 38.0, 37.0, 35.0                      | 38.0            | Tested         |
-| 0.10.x                  | 37.0, 35.0, 34.0                      | 37.0            | Tested         |
-| 0.9.x                   | 35.0, 34.0, 33.0                      | 35.0            | EOL            |
-| 0.8.x                   | 34.0, 33.0, 32.0                      | 34.0            | EOL            |
-| 0.7.x                   | 33.0, 32.0, 31.0                      | 33.0            | EOL            |
-| 0.6.x                   | 32.0, 31.0, 30.0                      | 32.0            | EOL            |
-| 0.5.x                   | 31.0, 30.0, 29.0, 28.0, 27.0          | 31.0            | EOL            |
-| 0.4.x                   | 30.0, 29.0, 28.0, 27.0                | 30.0            | EOL            |
-| 0.3.x                   | 29.0, 28.0, 27.0                      | latest          | EOL            |
-| 0.2.x                   | 28.0, 27.0                            | latest          | EOL            |
+| latest (main)           | latest, 40.0, 39.0, 38.0             | latest          | Supported      |
+| 0.13.x                  | 40.0, 39.0, 38.0                     | 40.0            | Supported      |
+| 0.12.x                  | 39.0, 38.0, 37.0                     | 39.0            | Supported      |
+| 0.11.x                  | 38.0, 37.0, 35.0                     | 38.0            | Tested         |
+| 0.10.x                  | 37.0, 35.0, 34.0                     | 37.0            | Tested         |
+| 0.9.x                   | 35.0, 34.0, 33.0                     | 35.0            | EOL            |
+| 0.8.x                   | 34.0, 33.0, 32.0                     | 34.0            | EOL            |
+| 0.7.x                   | 33.0, 32.0, 31.0                     | 33.0            | EOL            |
+| 0.6.x                   | 32.0, 31.0, 30.0                     | 32.0            | EOL            |
+| 0.5.x                   | 31.0, 30.0, 29.0, 28.0, 27.0         | 31.0            | EOL            |
+| 0.4.x                   | 30.0, 29.0, 28.0, 27.0               | 30.0            | EOL            |
+| 0.3.x                   | 29.0, 28.0, 27.0                     | latest          | EOL            |
+| 0.2.x                   | 28.0, 27.0                           | latest          | EOL            |
 | 0.1.x                   | 27.0                                 | latest          | EOL            |
 
 IrSO 0.10.x remains Tested temporarily while existing downstream CI pins are
@@ -151,9 +154,9 @@ All container images are published through the
 [Metal³ organization in Quay](https://quay.io/organization/metal3-io/).
 Here are some examples:
 
-- quay.io/metal3-io/cluster-api-provider-metal3:v1.14.0
-- quay.io/metal3-io/baremetal-operator:v0.14.0
-- quay.io/metal3-io/ip-address-manager:v1.14.0
+- quay.io/metal3-io/cluster-api-provider-metal3:v1.15.0
+- quay.io/metal3-io/baremetal-operator:v0.15.0
+- quay.io/metal3-io/ip-address-manager:v1.15.0
 - quay.io/metal3-io/ironic:v40.0.0
 - quay.io/metal3-io/ironic-standalone-operator:v0.13.0
 
@@ -170,24 +173,24 @@ the latest component releases listed above.
 | --------------------------------------------------------------- | ------------ | ------------ | -------------- | -------------- | ---------- |
 | metal3-periodic-ubuntu/centos-e2e-integration-test-main         | main         | main         | main           | latest         | latest     |
 | metal3_periodic_main_integration_test_ubuntu/centos             | main         | main         | main           | latest         | latest     |
+| metal3-periodic-ubuntu/centos-e2e-integration-test-release-1-15 | release-1.15 | release-1.15 | release-0.15   | latest         | v37.0.0    |
 | metal3-periodic-ubuntu/centos-e2e-integration-test-release-1-14 | release-1.14 | release-1.14 | release-0.14   | latest         | v37.0.0    |
 | metal3-periodic-ubuntu/centos-e2e-integration-test-release-1-13 | release-1.13 | release-1.13 | release-0.13   | latest         | v35.0.0    |
-| metal3-periodic-ubuntu/centos-e2e-integration-test-release-1-12 | release-1.12 | release-1.12 | release-0.12   | latest         | v33.0.0    |
 
 | FEATURE AND E2E TESTS                                            | CAPM3 branch | IPAM branch  | BMO branch/tag | Keepalived tag | Ironic tag |
 | ---------------------------------------------------------------- | ------------ | ------------ | -------------- | -------------- | ---------- |
 | metal3-periodic-centos-e2e-feature-test-main-pivoting            | main         | main         | main           | latest         | latest     |
+| metal3-periodic-centos-e2e-feature-test-release-1-15-pivoting    | release-1.15 | release-1.15 | release-0.15   | latest         | v37.0.0    |
 | metal3-periodic-centos-e2e-feature-test-release-1-14-pivoting    | release-1.14 | release-1.14 | release-0.14   | latest         | v37.0.0    |
 | metal3-periodic-centos-e2e-feature-test-release-1-13-pivoting    | release-1.13 | release-1.13 | release-0.13   | latest         | v35.0.0    |
-| metal3-periodic-centos-e2e-feature-test-release-1-12-pivoting    | release-1.12 | release-1.12 | release-0.12   | latest         | v33.0.0    |
 | metal3-periodic-centos-e2e-feature-test-main-remediation         | main         | main         | main           | latest         | latest     |
+| metal3-periodic-centos-e2e-feature-test-release-1-15-remediation | release-1.15 | release-1.15 | release-0.15   | latest         | v37.0.0    |
 | metal3-periodic-centos-e2e-feature-test-release-1-14-remediation | release-1.14 | release-1.14 | release-0.14   | latest         | v37.0.0    |
 | metal3-periodic-centos-e2e-feature-test-release-1-13-remediation | release-1.13 | release-1.13 | release-0.13   | latest         | v35.0.0    |
-| metal3-periodic-centos-e2e-feature-test-release-1-12-remediation | release-1.12 | release-1.12 | release-0.12   | latest         | v33.0.0    |
 | metal3-periodic-centos-e2e-feature-test-main-features            | main         | main         | main           | latest         | latest     |
+| metal3-periodic-centos-e2e-feature-test-release-1-15-features    | release-1.15 | release-1.15 | release-0.15   | latest         | v37.0.0    |
 | metal3-periodic-centos-e2e-feature-test-release-1-14-features    | release-1.14 | release-1.14 | release-0.14   | latest         | v37.0.0    |
 | metal3-periodic-centos-e2e-feature-test-release-1-13-features    | release-1.13 | release-1.13 | release-0.13   | latest         | v35.0.0    |
-| metal3-periodic-centos-e2e-feature-test-release-1-12-features    | release-1.12 | release-1.12 | release-0.12   | latest         | v33.0.0    |
 
 | EPHEMERAL TESTS                                                | CAPM3 branch | IPAM branch | BMO branch/tag | Keepalived tag | Ironic tag |
 | -------------------------------------------------------------- | ------------ | ----------- | -------------- | -------------- | ---------- |
