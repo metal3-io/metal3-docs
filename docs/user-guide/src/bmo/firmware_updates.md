@@ -114,8 +114,10 @@ updates that must occur for that host before it goes to `available`.
 In case you have a host that is `provisioned`, you can update its firmware
 without deprovisioning it by using
 [Live Updates / Servicing](./live_updates_servicing.md): create a
-`HostUpdatePolicy` for the host with `firmwareUpdates: onReboot`, edit the
-`HostFirmwareComponents` CR, then reboot the host. Otherwise, edit the
+`HostUpdatePolicy` with the same name and namespace as the `BareMetalHost`
+and `firmwareUpdates: onReboot`, edit the `HostFirmwareComponents` CR, then
+request a reboot with the `reboot.metal3.io`
+[annotation](./reboot_annotation.md). Otherwise, edit the
 `HostFirmwareComponents` CR and trigger [deprovisioning](./provisioning.md)
 so the host goes to `preparing` to execute the updates.
 
