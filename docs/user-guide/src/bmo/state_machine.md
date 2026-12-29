@@ -54,13 +54,33 @@ status:
   information for the normal operation (usually, the BMC credentials).
 - `error` -- error has occurred, see the `status.errorType` and
   `status.errorMessage` fields for details.
-- `delayed` -- cannot proceed with the provisioning because the maximum number
-  of the hosts in the given state has been reached.
+- `delayed` -- inspection, provisioning or deprovisioning is waiting for
+  provisioning capacity (see [Provisioning capacity](#provisioning-capacity)).
 - `detached` -- the host is detached, no provisioning actions are possible
   (see [detached annotation](./detached_annotation.md) for details).
 - `servicing` -- the host is undergoing servicing (see [live
   updates](./live_updates_servicing.md)), its workloads may be intermittently
   unavailable.
+
+### Provisioning capacity
+
+The [PROVISIONING_LIMIT configuration option](./install_baremetal_operator.md#available-options)
+limits how many hosts can be inspected, provisioned or deprovisioned at the
+same time. Hosts using virtual media are exempt from this limit. When the
+limit is reached, a host waiting for capacity has `status.operationalStatus`
+set to `delayed`, and a `Delayed` event is published. BareMetal Operator
+automatically retries when capacity becomes available.
+
+Power-off before deletion and deletion itself do not require provisioning
+capacity, even if the host was previously delayed. However, deleting a
+host can still wait for capacity if deprovisioning is required first.
+When a delayed host enters `powering off before delete` or
+`deleting`, its operational status becomes `OK`, or `error` if an error is
+still recorded. Error details are preserved.
+
+[Detachment](./detached_annotation.md) also does not require provisioning
+capacity. The host must still be in a state that allows detachment, unless
+the annotation requests [forced detachment](./detached_annotation.md#forcing-detachment).
 
 ## Provisioning state machine
 
